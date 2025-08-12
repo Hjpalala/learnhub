@@ -1,0 +1,32 @@
+learnhub/
+├── public/
+│   ├── favicon.ico
+│   └── index.html
+├── src/
+│   ├── components/
+│   │   ├── common/
+│   │   ├── lessons/
+│   │   ├── quiz/
+│   │   └── navigation/
+│   ├── pages/
+│   │   ├── Dashboard.tsx
+│   │   ├── Lesson.tsx
+│   │   └── Profile.tsx
+│   ├── hooks/
+│   ├── utils/
+│   ├── types/
+│   ├── store/
+│   ├── styles/
+│   └── App.tsx
+├── docs/
+│   ├── CONTRIBUTING.md
+│   ├── API.md
+│   └── DEPLOYMENT.md
+├── tests/
+├── .github/
+│   ├── workflows/
+│   └── ISSUE_TEMPLATE/
+├── package.json
+├── tsconfig.json
+├── tailwind.config.js
+└── README.md
