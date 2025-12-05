@@ -6,23 +6,31 @@ A modern, interactive educational platform built to make learning engaging and a
 
 LearnHub is an educational application designed to provide interactive learning experiences across various subjects. The platform focuses on gamified learning, progress tracking, and adaptive content delivery.
 
-## 🚀 Features (Planned)
+## 🚀 Features
 
+### Current Features
+- **Multilingual Children's Book**: Interactive book viewer featuring wordplay stories in three languages:
+  - Spanish (Español)
+  - English
+  - K'iche' Maya
+- **Language Switching**: Toggle between languages in real-time
+- **Page Navigation**: Easy next/previous controls
+- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile
+
+### Planned Features
 - **Interactive Lessons**: Engaging content with quizzes and interactive elements
 - **Progress Tracking**: Monitor learning progress and achievements
 - **Multi-subject Support**: Mathematics, Science, Languages, and more
 - **Gamification**: Points, badges, and leaderboards to motivate learners
-- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile
 - **Offline Support**: Download lessons for offline learning
 
 ## 🛠️ Tech Stack
 
 ### Frontend
 - **Framework**: React 18+ with TypeScript
-- **Styling**: Tailwind CSS
-- **State Management**: Redux Toolkit
-- **Routing**: React Router
-- **UI Components**: Headless UI / Radix UI
+- **Styling**: CSS3 with custom styles
+- **State Management**: React Hooks (useState)
+- **Build Tool**: Vite 5+
 
 ### Backend (Future)
 - **Runtime**: Node.js
@@ -106,9 +114,16 @@ learnhub/
 
 - `npm run dev` - Start development server
 - `npm run build` - Build for production
-- `npm run test` - Run tests
 - `npm run lint` - Run ESLint
 - `npm run format` - Format code with Prettier
+
+### Adding Book Images
+
+The multilingual children's book requires 9 images. See [IMAGES_GUIDE.md](IMAGES_GUIDE.md) for detailed instructions on:
+- Required image names and specifications
+- Where to place images (`public/images/`)
+- Image size and format recommendations
+- How placeholders work when images are missing
 
 ## 🤝 Contributing
 
@@ -125,10 +140,12 @@ We welcome contributions! Please see our [Contributing Guidelines](docs/CONTRIBU
 ## 📝 Development Roadmap
 
 ### Phase 1: Foundation (Current)
-- [ ] Set up project structure
-- [ ] Create basic UI components
+- [x] Set up project structure
+- [x] Create basic UI components
+- [x] Implement multilingual book viewer
+- [x] Design system setup
 - [ ] Implement routing
-- [ ] Design system setup
+- [ ] Add unit tests
 
 ### Phase 2: Core Features
 - [ ] User authentication
