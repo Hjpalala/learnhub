@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nebraska Spiral Visit Planner | Map + Priority Plan</title>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- MarkerCluster -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <style>
+    :root { --bg:#0b132b; --panel:#1c2541; --accent:#3a7bd5; --muted:#9fb3c8; --text:#e6eef7; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    #app { display: grid; grid-template-columns: 420px 1fr; grid-template-rows: 56px 1fr; height: 100%; }
+    header { grid-column: 1/3; display:flex; align-items:center; gap:12px; padding:10px 14px; background: linear-gradient(90deg, var(--panel), #0f1c3a); border-bottom: 1px solid #203056; }
+    header h1 { font-size: 18px; margin: 0; letter-spacing: .3px; }
+    header .btn { margin-left:auto; background: var(--accent); color: white; border: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    aside { background: var(--panel); border-right:1px solid #203056; padding: 12px; overflow: auto; }
+    #map { width: 100%; height: 100%; }
+    .card { background:#0f1c3a; border:1px solid #223661; border-radius:12px; padding:12px; margin-bottom:12px; }
+    .card h3 { margin:0 0 8px 0; font-size:14px; }
+    .legend { display:grid; gap:6px; font-size: 13px; }
+    .legend-row { display:flex; align-items:center; gap:8px; }
+    .swatch { width:14px; height:14px; border-radius:4px; border:1px solid #fff2; }
+    .control-row { display:flex; gap:8px; flex-wrap: wrap; }
+    button.small { background: #0d224a; color: var(--text); border: 1px solid #274a8a; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+    select, input[type="search"] { width:100%; padding:8px; background:#0b1d3d; color:var(--text); border:1px solid #274a8a; border-radius:8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius: 999px; background:#11285a; border:1px solid #2a4f95; font-size:12px; margin-right:6px; }
+    details { background:#0b1d3d; border:1px solid #274a8a; border-radius:10px; padding:10px 12px; }
+    details summary { cursor:pointer; font-weight:700; }
+    table { width:100%; border-collapse: collapse; margin-top:8px; font-size:13px; }
+    th, td { border: 1px solid #274a8a; padding:6px 8px; text-align:left; }
+    th { background:#0f2a58; }
+    a { color: #9cc3ff; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Nebraska Spiral Visit Planner</h1>
+      <button class="btn" id="fitAll">Fit all</button>
+    </header>
+    <aside>
+      <div class="card">
+        <h3>Start center</h3>
+        <div>Lincoln, <span class="pill">Lancaster County</span></div>
+        <div class="muted">Spiral outward. Toggle loops below.</div>
+      </div>
+
+      <div class="card">
+        <h3>Age-based priority</h3>
+        <details open>
+          <summary>Policy</summary>
+          <ol>
+            <li><b>Highest</b>: Age ≥18 (OOS or grade 12) and Age 0–5 <i>not</i> in Pre‑K (<code>UNDER3</code>, <code>3TO5NOTK</code> with <code>P1–P4</code>/<code>PS</code>).</li>
+            <li><b>Secondary</b>: K–5.</li>
+            <li><b>Tertiary</b>: Grades 6–11 and age &lt;18.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="card">
+        <h3>Loops</h3>
+        <div class="legend" id="legend"></div>
+        <div class="control-row" style="margin-top:8px">
+          <button class="small" id="showAllLoops">Show all</button>
+          <button class="small" id="hideAllLoops">Hide all</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Priority route order</h3>
+        <ol id="priorityList"></ol>
+        <div class="muted">Computed from your dataset: counts of 0–5 not-in-Pre‑K and ≥18 per city.</div>
+      </div>
+
+      <div class="card">
+        <h3>City details</h3>
+        <select id="citySelect"></select>
+        <div id="cityInfo" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h3>Export</h3>
+        <div class="control-row" style="margin-top:8px">
+          <button class="small" id="exportLoops">Export loops GeoJSON</button>
+          <button class="small" id="exportPriority">Export priority CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Full textual plan</h3>
+        <details>
+          <summary>Open summary</summary>
+          <div id="textPlan"></div>
+        </details>
+      </div>
+    </aside>
+    <main>
+      <div id="map"></div>
+    </main>
+  </div>
+
+  <script>
+    // ------------------ City meta ------------------
+    const cityMeta = {
+      "Lincoln": { county:"Lancaster", districts:["Lincoln Public Schools"], lat:40.8136, lon:-96.7026 },
+      "Crete": { county:"Saline", districts:["Crete Public Schools"], lat:40.6278, lon:-96.9617 },
+      "Firth": { county:"Lancaster", districts:["Norris School District 160"], lat:40.5375, lon:-96.6067 },
+      "Wilber": { county:"Saline", districts:["Wilber-Clatonia Public Schools"], lat:40.4811, lon:-96.9603 },
+      "Dorchester": { county:"Saline", districts:["Dorchester Public Schools"], lat:40.6470, lon:-97.1139 },
+      "Beatrice": { county:"Gage", districts:["Beatrice Public Schools"], lat:40.2681, lon:-96.7467 },
+      "Fairbury": { county:"Jefferson", districts:["Fairbury Public Schools"], lat:40.1400, lon:-97.1798 },
+      "Tecumseh": { county:"Johnson", districts:["Johnson County Central Schools"], lat:40.3678, lon:-96.1953 },
+      "Milford": { county:"Seward", districts:["Milford Public Schools"], lat:40.7728, lon:-97.0512 },
+      "Exeter": { county:"Fillmore", districts:["Exeter-Milligan Public Schools"], lat:40.6430, lon:-97.4520 },
+      "Seward": { county:"Seward", districts:["Seward Public Schools"], lat:40.9067, lon:-97.0989 },
+      "York": { county:"York", districts:["York Public Schools"], lat:40.8670, lon:-97.5920 },
+      "Plattsmouth": { county:"Cass", districts:["Plattsmouth Community Schools"], lat:41.0117, lon:-95.8892 },
+      "Nebraska City": { county:"Otoe", districts:["Nebraska City Public Schools"], lat:40.6761, lon:-95.8597 },
+      "Humboldt": { county:"Richardson", districts:["Humboldt Table Rock Steinauer (HTRS)"], lat:40.1660, lon:-95.9450 },
+    };
+
+    // ------------------ Raw age rows (City, Sex, Age, Grade, Placed) ------------------
+    // Derived from your pasted list. We only parse fields needed to compute the two priority groups.
+    const rows = `
+Beatrice\tM\t6\t1\t1
+BEATRICE\tM\t16\t10\t10
+Beatrice\tF\t5\tKG\tK
+Beatrice\tF\t4\t3TO5NOTK\tP4
+BEATRICE\tF\t18\tOOS\t0
+Beatrice\tM\t6\t1\t1
+BEATRICE\tM\t14\t9\t9
+Beatrice\tF\t10\t5\t5
+BEATRICE\tF\t14\t9\t9
+BEATRICE\tF\t14\t9\t9
+BEATRICE\tF\t17\t12\t12
+BEATRICE\tM\t15\t9\t9
+BEATRICE\tF\t13\t8\t8
+Beatrice\tM\t6\t1\t1
+Beatrice\tM\t4\t3TO5NOTK\tPS
+BEATRICE\tF\t19\tOOS\t0
+Beatrice\tF\t7\t1\t1
+Beatrice\tF\t3\t3TO5NOTK\tP4
+BEATRICE\tF\t17\t11\t11
+CRETE\tM\t15\t10\t10
+CRETE\tM\t11\t6\t6
+CRETE\tM\t9\t4\t4
+CRETE\tF\t16\t10\t10
+CRETE\tM\t15\t9\t9
+CRETE\tF\t17\t11\t11
+CRETE\tF\t12\t7\t7
+CRETE\tM\t13\t8\t8
+CRETE\tM\t15\t9\t9
+CRETE\tM\t9\t3\t3
+CRETE\tM\t11\t6\t6
+CRETE\tF\t8\t3\t3
+CRETE\tM\t6\tKG\tK
+CRETE\tF\t14\t8\t8
+CRETE\tF\t7\t2\t2
+CRETE\tM\t9\t3\t3
+CRETE\tM\t6\t1\t1
+CRETE\tM\t4\t3TO5NOTK\tPS
+CRETE\tF\t2\tUNDER3\tP2
+CRETE\tF\t10\t4\t4
+CRETE\tM\t12\t6\t6
+CRETE\tF\t16\t10\t10
+CRETE\tM\t3\t3TO5NOTK\tP3
+CRETE\tM\t14\t9\t9
+CRETE\tF\t16\t11\t11
+CRETE\tM\t8\t3\t3
+CRETE\tM\t18\t12\t12
+CRETE\tF\t11\t6\t6
+DORCHESTER\tM\t14\t7\t7
+DORCHESTER\tM\t4\t3TO5NOTK\tP4
+EXETER\tF\t9\t3\t3
+FAIRBURY\tF\t14\t9\t9
+FAIRBURY\tM\t17\t12\t12
+HUMBOLDT\tF\t10\t4\t5
+HUMBOLDT\tM\t7\tKG\t1
+HUMBOLDT\tF\t8\t2\t3
+HUMBOLDT\tM\t17\t10\t11
+TECUMSEH\tM\t5\tKG\tK
+TECUMSEH\tF\t4\t3TO5NOTK\tPS
+TECUMSEH\tM\t11\t5\t5
+TECUMSEH\tF\t7\t2\t2
+TECUMSEH\tF\t9\t4\t4
+TECUMSEH\tF\t14\t9\t9
+TECUMSEH\tM\t17\t12\t12
+TECUMSEH\tM\t10\t5\t5
+TECUMSEH\tF\t15\t9\t9
+LINCOLN\tM\t1\tUNDER3\tP1
+LINCOLN\tF\t6\t1\t1
+LINCOLN\tF\t17\t10\t10
+LINCOLN\tM\t15\t10\t10
+LINCOLN\tM\t13\t8\t8
+LINCOLN\tM\t8\t3\t3
+LINCOLN\tM\t4\t3TO5NOTK\tPS
+LINCOLN\tM\t7\t2\t2
+LINCOLN\tF\t15\t10\t10
+LINCOLN\tM\t6\tKG\tK
+LINCOLN\tM\t4\t3TO5NOTK\tPS
+LINCOLN\tF\t6\t1\t1
+LINCOLN\tM\t4\t3TO5NOTK\tPS
+LINCOLN\tM\t8\t3\t3
+LINCOLN\tF\t3\t3TO5NOTK\tP3
+LINCOLN\tM\t7\t1\t1
+LINCOLN\tM\t8\t2\t2
+LINCOLN\tF\t14\t9\t9
+LINCOLN\tF\t6\t1\t1
+LINCOLN\tF\t13\t7\t7
+LINCOLN\tF\t10\t5\t5
+LINCOLN\tF\t8\t3\t3
+LINCOLN\tF\t6\tKG\tK
+LINCOLN\tM\t6\t1\t1
+LINCOLN\tF\t19\t12\t12
+LINCOLN\tM\t8\t3\t3
+LINCOLN\tM\t18\t12\t12
+LINCOLN\tM\t13\t8\t8
+LINCOLN\tM\t16\t10\t10
+LINCOLN\tM\t10\t6\t6
+LINCOLN\tM\t13\t7\t7
+LINCOLN\tM\t11\t6\t6
+LINCOLN\tF\t13\t8\t8
+LINCOLN\tF\t16\t10\t10
+LINCOLN\tM\t4\t3TO5NOTK\tPS
+LINCOLN\tF\t3\t3TO5NOTK\tP3
+LINCOLN\tF\t8\t2\t2
+LINCOLN\tM\t15\t10\t10
+LINCOLN\tF\t7\t1\t1
+LINCOLN\tF\t12\t6\t6
+LINCOLN\tM\t19\t11\t11
+LINCOLN\tM\t10\t5\t5
+LINCOLN\tF\t16\t12\t12
+LINCOLN\tF\t18\t12\t12
+LINCOLN\tF\t17\t11\t11
+LINCOLN\tF\t10\t5\t5
+LINCOLN\tM\t12\t7\t7
+LINCOLN\tM\t8\t3\t3
+LINCOLN\tM\t3\t3TO5NOTK\tPS
+LINCOLN\tM\t10\t5\t5
+LINCOLN\tM\t7\t2\t2
+LINCOLN\tM\t4\t3TO5NOTK\tPS
+LINCOLN\tM\t17\t12\t12
+LINCOLN\tF\t16\t11\t11
+LINCOLN\tF\t17\t12\t12
+LINCOLN\tM\t19\t12\t12
+LINCOLN\tF\t13\t8\t8
+LINCOLN\tM\t14\t8\t8
+LINCOLN\tM\t10\t4\t4
+LINCOLN\tF\t15\t10\t10
+LINCOLN\tF\t5\t3TO5NOTK\tP4
+LINCOLN\tM\t15\t11\t11
+LINCOLN\tF\t6\t1\t1
+LINCOLN\tF\t9\t4\t4
+LINCOLN\tM\t11\t5\t5
+LINCOLN\tF\t5\t3TO5NOTK\tPS
+LINCOLN\tF\t17\t12\t12
+LINCOLN\tF\t20\tOOS\t0
+LINCOLN\tM\t16\t11\t11
+LINCOLN\tM\t15\t9\t9
+LINCOLN\tF\t6\tKG\tK
+LINCOLN\tF\t13\t8\t8
+LINCOLN\tF\t11\t5\t5
+LINCOLN\tF\t8\t2\t2
+LINCOLN\tF\t6\t1\t1
+LINCOLN\tM\t6\tKG\tK
+LINCOLN\tM\t18\t10\t10
+LINCOLN\tF\t15\t10\t10
+LINCOLN\tF\t10\t5\t5
+LINCOLN\tF\t15\t10\t10
+LINCOLN\tF\t5\tKG\tK
+LINCOLN\tF\t9\t3\t3
+LINCOLN\tM\t4\t3TO5NOTK\tP4
+LINCOLN\tF\t16\t11\t11
+MILFORD\tF\t13\t7\t7
+NEBRASKA CITY\tM\t14\t8\t8
+NEBRASKA CITY\tM\t11\t6\t6
+NEBRASKA CITY\tF\t5\tKG\tK
+NEBRASKA CITY\tM\t14\t9\t9
+NEBRASKA CITY\tF\t3\t3TO5NOTK\tP3
+NEBRASKA CITY\tM\t10\t5\t5
+NEBRASKA CITY\tM\t1\tUNDER3\tP1
+NEBRASKA CITY\tF\t9\t4\t4
+NEBRASKA CITY\tM\t2\tUNDER3\tP2
+NEBRASKA CITY\tM\t6\t3TO5NOTK\tPS
+NEBRASKA CITY\tF\t19\t11\t11
+NEBRASKA CITY\tM\t12\t5\t5
+NEBRASKA CITY\tF\t5\tKG\tK
+NEBRASKA CITY\tF\t10\t4\t4
+NEBRASKA CITY\tM\t2\tUNDER3\tP2
+NEBRASKA CITY\tM\t17\t11\t11
+NEBRASKA CITY\tM\t16\t10\t10
+NEBRASKA CITY\tF\t9\t4\t4
+NEBRASKA CITY\tM\t13\t8\t8
+NEBRASKA CITY\tF\t16\t11\t11
+NEBRASKA CITY\tF\t14\t9\t9
+NEBRASKA CITY\tM\t9\t5\t5
+NEBRASKA CITY\tM\t8\t3\t3
+NEBRASKA CITY\tM\t18\t12\t12
+NEBRASKA CITY\tF\t13\t7\t7
+NEBRASKA CITY\tF\t13\t7\t7
+NEBRASKA CITY\tM\t8\t3\t3
+FIRTH\tM\t1\tUNDER3\tP1
+FIRTH\tM\t21\tOOS\t0
+FIRTH\tF\t8\t2\t2
+FIRTH\tF\t11\t6\t6
+FIRTH\tM\t16\t11\t11
+FIRTH\tM\t8\t3\t3
+FIRTH\tM\t14\t9\t9
+FIRTH\tM\t12\t7\t7
+FIRTH\tF\t10\t4\t4
+FIRTH\tF\t5\tKG\tK
+FIRTH\tF\t12\t7\t7
+PLATTSMOUTH\tM\t13\t8\t8
+PLATTSMOUTH\tM\t10\t5\t5
+SEWARD\tM\t11\t5\t5
+TECUMSEH\tF\t4\t3TO5NOTK\tPS
+WILBER\tM\t6\t1\t1
+WILBER\tF\t19\t12\t12
+WILBER\tF\t7\t2\t2
+WILBER\tF\t6\t1\t1
+WILBER\tF\t3\t3TO5NOTK\tP3
+WILBER\tF\t7\t2\t2
+WILBER\tF\t6\t1\t1
+WILBER\tF\t18\t12\t12
+YORK\tM\t3\t3TO5NOTK\tP4
+YORK\tM\t9\t4\t4
+YORK\tM\t19\tOOS\t0
+YORK\tM\t20\tOOS\t0
+YORK\tM\t20\tOOS\t0
+YORK\tM\t20\tOOS\t0
+YORK\tM\t21\tOOS\t0
+YORK\tM\t14\t9\t9
+YORK\tF\t16\t11\t11
+YORK\tM\t1\tUNDER3\tP1
+YORK\tF\t3\t3TO5NOTK\tP3
+YORK\tM\t19\tOOS\t0
+YORK\tM\t19\tOOS\t0
+`;
+
+    // Parsing helpers
+    const normCity = s => s.trim().replace(/\s+/g,' ').toLowerCase().replace(/\b([a-z])/g, m=>m.toUpperCase());
+    const isZeroToFiveNotPreK = (grade, placed) => {
+      const g = (grade||'').toUpperCase();
+      const p = (placed||'').toUpperCase();
+      if (g === 'UNDER3') return true; // P1/P2 cover under-3
+      if (g === '3TO5NOTK') return ['PS','P2','P3','P4'].includes(p); // explicitly not in K
+      return false;
+    };
+    const isEighteenPlus = (age, grade) => {
+      const a = Number(age);
+      const g = (grade||'').toUpperCase();
+      return a >= 18 || g === 'OOS';
+    };
+
+    // Aggregate per city
+    const cityAgg = {}; Object.keys(cityMeta).forEach(c => cityAgg[c] = { zeroToFive:0, eighteenPlus:0, total:0 });
+    rows.split(/\n/).filter(Boolean).forEach(line => {
+      const [cRaw, sex, age, grade, placed] = line.split(/\t/);
+      const city = normCity(cRaw);
+      if (!cityAgg[city]) return;
+      cityAgg[city].total += 1;
+      if (isZeroToFiveNotPreK(grade, placed)) cityAgg[city].zeroToFive += 1;
+      if (isEighteenPlus(age, grade)) cityAgg[city].eighteenPlus += 1;
+    });
+
+    // Compute priority score and route order per spiral ring
+    const loops = [
+      { name:"Loop 1: South", color:"#2e7dff", path:["Lincoln","Crete","Firth","Wilber","Dorchester","Lincoln"] },
+      { name:"Loop 2: South/Southeast", color:"#00c853", path:["Lincoln","Beatrice","Fairbury","Tecumseh","Lincoln"] },
+      { name:"Loop 3: West/Northwest", color:"#ff5252", path:["Lincoln","Milford","Exeter","Seward","York","Lincoln"] },
+      { name:"Loop 4: East/Southeast", color:"#b388ff", path:["Lincoln","Firth","Tecumseh","Nebraska City","Plattsmouth","Lincoln"] },
+      { name:"Extension: Southern", color:"#ff9800", path:["Lincoln","Tecumseh","Humboldt","Beatrice","Lincoln"] },
+    ];
+
+    // Prioritization function: weight ≥18 as 1.0, 0–5-not-PreK as 1.0, tie-break by sum, then by total.
+    const scoreCity = (city) => {
+      const a = cityAgg[city] || {zeroToFive:0, eighteenPlus:0, total:0};
+      return a.eighteenPlus + a.zeroToFive + a.total*0.0001; // stable tie-break
+    };
+
+    // Build ordered list: go ring by ring, sort internal stops by score
+    const priorityStops = [];
+    loops.forEach(loop => {
+      const inner = loop.path.slice(1, -1); // drop repeated Lincoln
+      inner.sort((c1,c2)=> scoreCity(c2)-scoreCity(c1));
+      inner.forEach(c => priorityStops.push({ loop: loop.name, city: c, ...cityAgg[c] }));
+    });
+
+    // ------------------ Map ------------------
+    const map = L.map('map', { zoomControl: true, preferCanvas: true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+
+    const cluster = L.markerClusterGroup({ showCoverageOnHover:false, spiderfyOnMaxZoom:true });
+    const cityMarkers = {};
+
+    Object.entries(cityMeta).forEach(([name, meta]) => {
+      const a = cityAgg[name] || {zeroToFive:0, eighteenPlus:0, total:0};
+      const marker = L.marker([meta.lat, meta.lon], { title: name });
+      marker.bindPopup(`
+        <div style="min-width:240px">
+          <b>${name}, NE</b><br/>
+          County: ${meta.county}<br/>
+          District(s): ${meta.districts.join(', ')}<br/>
+          <div style="margin-top:6px"><b>Priority counts</b></div>
+          <ul style="margin:4px 0 0 16px">
+            <li>Age ≥18: ${a.eighteenPlus}</li>
+            <li>Age 0–5 not in Pre‑K: ${a.zeroToFive}</li>
+            <li>Total records parsed: ${a.total}</li>
+          </ul>
+        </div>
+      `);
+      cluster.addLayer(marker);
+      cityMarkers[name] = marker;
+    });
+
+    map.addLayer(cluster);
+
+    // Draw loop lines
+    const loopLayers = {};
+    loops.forEach(loop => {
+      const coords = loop.path.filter(n=>cityMeta[n]).map(n => [cityMeta[n].lat, cityMeta[n].lon]);
+      const poly = L.polyline(coords, { color: loop.color, weight: 4, opacity: 0.9 });
+      loopLayers[loop.name] = poly; poly.addTo(map);
+    });
+
+    function fitAll(){
+      const group = L.featureGroup([ ...Object.values(loopLayers), cluster ]);
+      map.fitBounds(group.getBounds().pad(0.15));
+    }
+    fitAll();
+    document.getElementById('fitAll').onclick = fitAll;
+
+    // Legend and toggles
+    const legendEl = document.getElementById('legend');
+    loops.forEach(loop => {
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      row.innerHTML = `<div class="swatch" style="background:${loop.color}"></div><div>${loop.name}</div>`;
+      row.style.cursor = 'pointer';
+      row.onclick = () => {
+        if (map.hasLayer(loopLayers[loop.name])) { map.removeLayer(loopLayers[loop.name]); row.style.opacity = 0.5; }
+        else { loopLayers[loop.name].addTo(map); row.style.opacity = 1; }
+      };
+      legendEl.appendChild(row);
+    });
+    document.getElementById('showAllLoops').onclick = ()=>{ loops.forEach(l=>{ if(!map.hasLayer(loopLayers[l.name])) loopLayers[l.name].addTo(map); }); Array.from(legendEl.children).forEach(ch=> ch.style.opacity = 1); };
+    document.getElementById('hideAllLoops').onclick = ()=>{ loops.forEach(l=>{ if(map.hasLayer(loopLayers[l.name])) map.removeLayer(loopLayers[l.name]); }); Array.from(legendEl.children).forEach(ch=> ch.style.opacity = 0.5); };
+
+    // City selector
+    const citySelect = document.getElementById('citySelect');
+    Object.keys(cityMeta).sort().forEach(n => { const o=document.createElement('option'); o.value=n; o.textContent=`${n} (${cityMeta[n].county} Co.)`; citySelect.appendChild(o); });
+    citySelect.onchange = ()=>{ const n=citySelect.value; const m=cityMeta[n]; map.setView([m.lat,m.lon], 11); if(cityMarkers[n]) cityMarkers[n].openPopup(); };
+
+    // Priority route list render
+    const priorityList = document.getElementById('priorityList');
+    priorityStops.forEach((p, idx) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<b>${p.city}</b> <span class="muted">${p.loop}</span> — ≥18: ${p.eighteenPlus} • 0–5¬Pre‑K: ${p.zeroToFive}`;
+      li.style.cursor = 'pointer';
+      li.onclick = ()=>{ const m=cityMeta[p.city]; map.setView([m.lat, m.lon], 11); if(cityMarkers[p.city]) cityMarkers[p.city].openPopup(); };
+      priorityList.appendChild(li);
+    });
+
+    // Exporters
+    document.getElementById('exportLoops').onclick = ()=>{
+      const fc = { type:'FeatureCollection', features: loops.map(loop => ({ type:'Feature', properties:{ name: loop.name, color: loop.color }, geometry:{ type:'LineString', coordinates: loop.path.map(n=>[cityMeta[n].lon, cityMeta[n].lat]) } })) };
+      const blob = new Blob([JSON.stringify(fc, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ne_spiral_loops.geojson'; a.click(); URL.revokeObjectURL(url);
+    };
+    document.getElementById('exportPriority').onclick = ()=>{
+      const header = 'City,Loop,EighteenPlus,ZeroToFiveNotPreK,Total\n';
+      const body = priorityStops.map(p=>`${p.city},${p.loop},${p.eighteenPlus},${p.zeroToFive},${p.total}`).join('\n');
+      const blob = new Blob([header+body], {type:'text/csv'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='ne_priority_order.csv'; a.click(); URL.revokeObjectURL(url);
+    };
+
+    // Full textual plan injection (converted from your Markdown)
+    document.getElementById('textPlan').innerHTML = `
+      <h4>Nebraska Spiral Visit Priority Plan</h4>
+      <p>This plan reorders school visits in a spiral route from Lincoln while prioritizing students aged 0–5 (not in Pre‑K) and students aged 18 and older.</p>
+      <h5>Priority Levels</h5>
+      <ol>
+        <li><b>Highest:</b> Age ≥18; Age 0–5 not in Pre‑K (UNDER3; 3TO5NOTK with PS/P2/P3/P4).</li>
+        <li><b>Secondary:</b> K–5.</li>
+        <li><b>Tertiary:</b> Grades 6–12 under 18.</li>
+      </ol>
+      <h5>Spiral Rings</h5>
+      <ul>
+        <li><b>Route 1:</b> Lincoln → Crete → Firth → Wilber → Dorchester → Lincoln</li>
+        <li><b>Route 2:</b> Lincoln → Beatrice → Fairbury → Tecumseh → Lincoln</li>
+        <li><b>Route 3:</b> Lincoln → Milford → Seward → York → Exeter → Lincoln</li>
+        <li><b>Route 4:</b> Lincoln → Tecumseh → Nebraska City → Plattsmouth → Lincoln</li>
+        <li><b>Extension:</b> Tecumseh → Humboldt → Beatrice → Lincoln</li>
+      </ul>
+      <p><i>Note:</i> The list above is re-ordered in the <b>Priority route order</b> box using your age data.</p>
+    `;
+  </script>
+</body>
+</html>
