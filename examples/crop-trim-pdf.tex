@@ -1,0 +1,32 @@
+\documentclass{article}
+\usepackage{pdfpages}
+
+% Crop/Trim PDF Pages
+% Usage: Replace 'input.pdf' with your PDF file
+
+\begin{document}
+
+% Trim 2cm from all sides
+% Order: left, bottom, right, top
+\includepdf[pages=-, trim=2cm 2cm 2cm 2cm, clip]{input.pdf}
+
+% Other trimming examples (uncomment to use):
+
+% % Trim only left and right margins (2.5cm each)
+% \includepdf[pages=-, trim=2.5cm 0cm 2.5cm 0cm, clip]{input.pdf}
+
+% % Trim only top and bottom (1cm each)
+% \includepdf[pages=-, trim=0cm 1cm 0cm 1cm, clip]{input.pdf}
+
+% % Asymmetric trim (useful for bound documents)
+% % More trim on left than right
+% \includepdf[pages=-, trim=3cm 2cm 1cm 2cm, clip]{input.pdf}
+
+% % Trim and scale
+% \includepdf[pages=-, trim=1cm 1cm 1cm 1cm, clip, scale=0.9]{input.pdf}
+
+% % Remove white borders and fit to page
+% \includepdf[pages=-, trim=1.5cm 1.5cm 1.5cm 1.5cm,
+%     clip, fitpaper=true]{input.pdf}
+
+\end{document}

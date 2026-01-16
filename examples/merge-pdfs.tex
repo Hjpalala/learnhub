@@ -1,0 +1,45 @@
+\documentclass{article}
+\usepackage{pdfpages}
+\usepackage{hyperref}
+
+% PDF Merger - Combine multiple PDF files into one
+% Usage: Replace filenames below with your actual PDF files
+
+\hypersetup{
+    pdftitle={Merged Document},
+    pdfauthor={LearnHub},
+    colorlinks=true
+}
+
+\begin{document}
+
+% Add a custom title page
+\begin{titlepage}
+    \centering
+    \vspace*{5cm}
+    {\Huge\bfseries Merged Document\par}
+    \vspace{2cm}
+    {\Large Created with LaTeX\par}
+    \vspace{1cm}
+    {\large \today\par}
+\end{titlepage}
+
+% Table of contents (optional)
+\tableofcontents
+\newpage
+
+% Merge PDFs - replace these filenames with your actual files
+\section{First Document}
+\includepdf[pages=-]{document1.pdf}
+
+\section{Second Document}
+\includepdf[pages=-]{document2.pdf}
+
+\section{Third Document}
+\includepdf[pages=-]{document3.pdf}
+
+% Add more documents as needed
+% \section{Fourth Document}
+% \includepdf[pages=-]{document4.pdf}
+
+\end{document}

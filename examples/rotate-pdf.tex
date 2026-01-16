@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{pdfpages}
+
+% Rotate PDF Pages
+% Usage: Replace 'input.pdf' with your PDF file
+
+\begin{document}
+
+% Rotate all pages 90 degrees clockwise
+\includepdf[pages=-, angle=90]{input.pdf}
+
+% Alternative: Rotate different pages by different amounts
+% Uncomment the section below and comment out the line above
+
+% % Keep page 1 normal
+% \includepdf[pages=1, angle=0]{input.pdf}
+%
+% % Rotate page 2 by 90 degrees
+% \includepdf[pages=2, angle=90]{input.pdf}
+%
+% % Rotate page 3 by 180 degrees (upside down)
+% \includepdf[pages=3, angle=180]{input.pdf}
+%
+% % Rotate page 4 by 270 degrees (90 counterclockwise)
+% \includepdf[pages=4, angle=270]{input.pdf}
+%
+% % Include remaining pages without rotation
+% \includepdf[pages=5-, angle=0]{input.pdf}
+
+\end{document}
