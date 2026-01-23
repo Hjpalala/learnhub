@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{pdfpages}
+\usepackage[landscape]{geometry}
+
+% N-up Layout - Multiple Pages Per Sheet
+% Usage: Replace 'input.pdf' with your PDF file
+
+\begin{document}
+
+% 2 pages per sheet (side by side)
+\includepdf[pages=-, nup=2x1, landscape, frame=true]{input.pdf}
+
+% Other N-up layouts (uncomment to use):
+
+% % 4 pages per sheet (2x2 grid)
+% \includepdf[pages=-, nup=2x2, landscape, frame=true]{input.pdf}
+
+% % 6 pages per sheet (2x3 grid)
+% \includepdf[pages=-, nup=2x3, landscape, frame=true]{input.pdf}
+
+% % 2 pages per sheet (vertically stacked)
+% \includepdf[pages=-, nup=1x2, frame=true]{input.pdf}
+
+% % 4 pages per sheet (portrait layout)
+% \includepdf[pages=-, nup=2x2, frame=true]{input.pdf}
+
+% % 2 pages per sheet with spacing
+% \includepdf[pages=-, nup=2x1, landscape,
+%     frame=true, delta=10mm 10mm]{input.pdf}
+
+% % Handout style: 2 pages with notes area
+% \includepdf[pages=-, nup=1x2, landscape,
+%     frame=true, scale=0.8]{input.pdf}
+
+\end{document}

@@ -1,0 +1,302 @@
+\documentclass[12pt,a4paper]{article}
+
+% Essential packages for PDF transformation
+\usepackage{pdfpages}      % Include and manipulate PDF pages
+\usepackage{graphicx}      % For rotating and scaling
+\usepackage{geometry}      % Page layout
+\usepackage{hyperref}      % PDF links and metadata
+\usepackage{tikz}          % For overlays and annotations
+\usepackage[utf8]{inputenc}
+\usepackage{fancyhdr}      % Headers and footers
+
+% Page setup
+\geometry{
+    a4paper,
+    left=2cm,
+    right=2cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+% PDF metadata
+\hypersetup{
+    pdftitle={PDF Transformation Examples},
+    pdfauthor={LearnHub},
+    pdfsubject={LaTeX PDF Manipulation},
+    pdfkeywords={PDF, LaTeX, Transformation},
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\title{LaTeX PDF Transformation Guide}
+\author{LearnHub}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+This document demonstrates various methods to transform PDF files using LaTeX. You can include, rotate, scale, extract, and annotate PDF pages.
+
+\section{Basic PDF Inclusion}
+
+\subsection{Include Entire PDF}
+% Syntax: \includepdf[pages=-]{filename.pdf}
+% This includes all pages from the PDF
+\begin{verbatim}
+\includepdf[pages=-]{input.pdf}
+\end{verbatim}
+
+\subsection{Include Specific Pages}
+% Include only pages 1, 3, and 5-7
+\begin{verbatim}
+\includepdf[pages={1,3,5-7}]{input.pdf}
+\end{verbatim}
+
+\subsection{Include First Page Only}
+\begin{verbatim}
+\includepdf[pages=1]{input.pdf}
+\end{verbatim}
+
+\section{PDF Transformation Techniques}
+
+\subsection{Rotate PDF Pages}
+% Rotate pages 90 degrees clockwise
+\begin{verbatim}
+\includepdf[pages=-, angle=90]{input.pdf}
+\end{verbatim}
+
+% Rotate specific pages differently
+\begin{verbatim}
+\includepdf[pages=1, angle=0]{input.pdf}
+\includepdf[pages=2, angle=90]{input.pdf}
+\includepdf[pages=3, angle=180]{input.pdf}
+\end{verbatim}
+
+\subsection{Scale PDF Pages}
+% Scale to 80% of original size
+\begin{verbatim}
+\includepdf[pages=-, scale=0.8]{input.pdf}
+\end{verbatim}
+
+% Fit to page width
+\begin{verbatim}
+\includepdf[pages=-, fitpaper=true]{input.pdf}
+\end{verbatim}
+
+\subsection{Multiple Pages Per Sheet (N-up)}
+% 2 PDF pages per physical page (side by side)
+\begin{verbatim}
+\includepdf[pages=-, nup=2x1]{input.pdf}
+\end{verbatim}
+
+% 4 PDF pages per physical page (2x2 grid)
+\begin{verbatim}
+\includepdf[pages=-, nup=2x2, landscape]{input.pdf}
+\end{verbatim}
+
+\subsection{Add Page Numbers to PDF}
+% Add page numbers to included PDF
+\begin{verbatim}
+\includepdf[pages=-, pagecommand={\thispagestyle{plain}}]{input.pdf}
+\end{verbatim}
+
+\subsection{Combine Multiple PDFs}
+% Merge multiple PDF files
+\begin{verbatim}
+\includepdf[pages=-]{first.pdf}
+\includepdf[pages=-]{second.pdf}
+\includepdf[pages=-]{third.pdf}
+\end{verbatim}
+
+\section{Advanced Transformations}
+
+\subsection{Add Watermark or Overlay}
+% Add text overlay to PDF pages
+\begin{verbatim}
+\includepdf[pages=-,
+    pagecommand={
+        \begin{tikzpicture}[remember picture, overlay]
+            \node[rotate=45, scale=10, text opacity=0.2]
+                at (current page.center) {DRAFT};
+        \end{tikzpicture}
+    }
+]{input.pdf}
+\end{verbatim}
+
+\subsection{Add Headers and Footers}
+\begin{verbatim}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{LearnHub}
+\fancyhead[R]{\today}
+\fancyfoot[C]{\thepage}
+
+\includepdf[pages=-, pagecommand={\thispagestyle{fancy}}]{input.pdf}
+\end{verbatim}
+
+\subsection{Clip/Trim PDF Pages}
+% Trim margins: left, bottom, right, top (in cm)
+\begin{verbatim}
+\includepdf[pages=-, trim=2cm 2cm 2cm 2cm, clip]{input.pdf}
+\end{verbatim}
+
+\subsection{Frame PDF Pages}
+% Add a frame around PDF pages
+\begin{verbatim}
+\includepdf[pages=-, frame=true]{input.pdf}
+\end{verbatim}
+
+\section{Extract and Reorder Pages}
+
+\subsection{Extract Odd/Even Pages}
+% Extract only odd pages
+\begin{verbatim}
+\includepdf[pages={1,3,5,7,9}]{input.pdf}
+\end{verbatim}
+
+% Or use a range with step
+\begin{verbatim}
+% Pages 1, 3, 5, ... up to page 99
+\includepdf[pages={1,3,...,99}]{input.pdf}
+\end{verbatim}
+
+\subsection{Reverse Page Order}
+% If PDF has 10 pages, include in reverse
+\begin{verbatim}
+\includepdf[pages={10,9,8,7,6,5,4,3,2,1}]{input.pdf}
+\end{verbatim}
+
+\subsection{Custom Page Order}
+% Rearrange pages in any order
+\begin{verbatim}
+\includepdf[pages={1,5,3,2,4}]{input.pdf}
+\end{verbatim}
+
+\section{Landscape and Portrait Mixing}
+
+\subsection{Force Landscape Orientation}
+\begin{verbatim}
+\includepdf[pages=-, landscape]{input.pdf}
+\end{verbatim}
+
+\subsection{Mixed Orientations}
+\begin{verbatim}
+\includepdf[pages=1, landscape=false]{input.pdf}
+\includepdf[pages=2, landscape=true]{input.pdf}
+\end{verbatim}
+
+\section{Practical Examples}
+
+\subsection{Example 1: Create a PDF Booklet}
+% Print 4 pages per sheet for booklet binding
+\begin{verbatim}
+\documentclass{article}
+\usepackage{pdfpages}
+\begin{document}
+\includepdf[pages=-, nup=2x2, landscape,
+    signature=4, frame=true]{input.pdf}
+\end{document}
+\end{verbatim}
+
+\subsection{Example 2: Extract and Rotate Cover Page}
+\begin{verbatim}
+\documentclass{article}
+\usepackage{pdfpages}
+\begin{document}
+% Extract and rotate first page
+\includepdf[pages=1, angle=90, scale=0.9]{document.pdf}
+% Include rest normally
+\includepdf[pages=2-]{document.pdf}
+\end{document}
+\end{verbatim}
+
+\subsection{Example 3: Add Page Numbers to Existing PDF}
+\begin{verbatim}
+\documentclass{article}
+\usepackage{pdfpages}
+\usepackage{fancyhdr}
+
+\begin{document}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{Page \thepage}
+
+\includepdf[pages=-,
+    pagecommand={\thispagestyle{fancy}}]{unnumbered.pdf}
+\end{document}
+\end{verbatim}
+
+\subsection{Example 4: Combine Multiple PDFs with Section Breaks}
+\begin{verbatim}
+\documentclass{article}
+\usepackage{pdfpages}
+
+\begin{document}
+\section{Introduction}
+\includepdf[pages=-]{intro.pdf}
+
+\section{Main Content}
+\includepdf[pages=-]{content.pdf}
+
+\section{Appendix}
+\includepdf[pages=-]{appendix.pdf}
+\end{document}
+\end{verbatim}
+
+\section{Compilation Instructions}
+
+To compile this LaTeX document and perform PDF transformations:
+
+\begin{verbatim}
+# Basic compilation
+pdflatex pdf-transform.tex
+
+# For better hyperlinks
+pdflatex pdf-transform.tex
+pdflatex pdf-transform.tex
+
+# Or use latexmk for automatic compilation
+latexmk -pdf pdf-transform.tex
+\end{verbatim}
+
+\section{Common Options Reference}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|p{8cm}|}
+\hline
+\textbf{Option} & \textbf{Description} \\
+\hline
+pages=\{1,3-5\} & Include pages 1, 3, 4, 5 \\
+pages=- & Include all pages \\
+angle=90 & Rotate 90 degrees clockwise \\
+scale=0.8 & Scale to 80\% \\
+nup=2x2 & 4 pages per sheet in 2x2 grid \\
+landscape & Landscape orientation \\
+fitpaper=true & Fit to page size \\
+frame=true & Add frame around pages \\
+trim=1cm 1cm 1cm 1cm & Trim margins (left bottom right top) \\
+clip & Apply trimming \\
+pagecommand=\{\} & Execute command on each page \\
+\hline
+\end{tabular}
+\caption{Common pdfpages options}
+\end{table}
+
+\section{Tips and Best Practices}
+
+\begin{itemize}
+    \item Always specify \texttt{pages=-} or specific pages to avoid errors
+    \item Use \texttt{fitpaper=true} to avoid scaling issues
+    \item Combine \texttt{trim} with \texttt{clip} for proper margin removal
+    \item Use \texttt{pagecommand} for adding headers, footers, or watermarks
+    \item Test with a small PDF first before processing large documents
+    \item Use \texttt{draft} option during development for faster compilation
+\end{itemize}
+
+\end{document}

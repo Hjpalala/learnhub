@@ -1,0 +1,69 @@
+\documentclass{article}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usepackage{xcolor}
+
+% Add Watermark to PDF
+% Usage: Replace 'input.pdf' with your PDF file
+
+\begin{document}
+
+% Add "DRAFT" watermark to all pages
+\includepdf[pages=-,
+    pagecommand={
+        \begin{tikzpicture}[remember picture, overlay]
+            \node[
+                rotate=45,
+                scale=10,
+                text opacity=0.2,
+                color=red
+            ] at (current page.center) {DRAFT};
+        \end{tikzpicture}
+    }
+]{input.pdf}
+
+% Alternative watermarks - uncomment to use
+
+% % "CONFIDENTIAL" watermark
+% \includepdf[pages=-,
+%     pagecommand={
+%         \begin{tikzpicture}[remember picture, overlay]
+%             \node[
+%                 rotate=45,
+%                 scale=8,
+%                 text opacity=0.15,
+%                 color=red
+%             ] at (current page.center) {CONFIDENTIAL};
+%         \end{tikzpicture}
+%     }
+% ]{input.pdf}
+
+% % "SAMPLE" watermark (smaller, top corner)
+% \includepdf[pages=-,
+%     pagecommand={
+%         \begin{tikzpicture}[remember picture, overlay]
+%             \node[
+%                 rotate=0,
+%                 scale=3,
+%                 text opacity=0.3,
+%                 color=blue
+%             ] at ([xshift=-3cm, yshift=-3cm]current page.north east) {SAMPLE};
+%         \end{tikzpicture}
+%     }
+% ]{input.pdf}
+
+% % Custom text watermark
+% \includepdf[pages=-,
+%     pagecommand={
+%         \begin{tikzpicture}[remember picture, overlay]
+%             \node[
+%                 rotate=45,
+%                 scale=6,
+%                 text opacity=0.2,
+%                 color=gray
+%             ] at (current page.center) {YOUR TEXT HERE};
+%         \end{tikzpicture}
+%     }
+% ]{input.pdf}
+
+\end{document}
